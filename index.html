@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GameDeleter — Unmake Your Game</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap');
+
+    :root {
+      --red: #ff2222;
+      --red-dim: #cc1111;
+      --red-glow: #ff222244;
+      --bg: #0a0a0a;
+      --surface: #111;
+      --surface2: #161616;
+      --text: #e8e8e8;
+      --muted: #555;
+      --border: #222;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      background: #0a0a0aee;
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #ffffff08;
+    }
+
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .nav-logo span { color: var(--red); }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .nav-links a { color: inherit; text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1.2rem;
+      border-radius: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: background 0.15s;
+    }
+
+    .nav-cta:hover { background: var(--red-dim); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 7rem 1.5rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 40% at 50% 60%, #ff222208 0%, transparent 70%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, #ff000005 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    /* Pixel debris floating */
+    .pixel-debris {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .pixel {
+      position: absolute;
+      border-radius: 1px;
+      opacity: 0;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 0.6; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ff22220f;
+      border: 1px solid #ff222233;
+      border-radius: 99px;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.75rem;
+      color: #ff8888;
+      letter-spacing: 0.08em;
+      margin-bottom: 1.5rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .badge-dot {
+      width: 6px; height: 6px;
+      background: var(--red);
+      border-radius: 50%;
+      animation: blink 1.5s ease-in-out infinite;
+    }
+
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    h1 {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.03em;
+      margin-bottom: 1.5rem;
+    }
+
+    h1 .strike {
+      position: relative;
+      color: var(--muted);
+    }
+
+    h1 .strike::after {
+      content: '';
+      position: absolute;
+      left: -2% ; right: -2%;
+      top: 50%;
+      height: 4px;
+      background: var(--red);
+      transform: translateY(-50%) rotate(-2deg);
+      box-shadow: 0 0 12px var(--red-glow);
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.3rem);
+      color: var(--muted);
+      max-width: 500px;
+      line-height: 1.6;
+      margin-bottom: 2.5rem;
+    }
+
+    .hero-sub strong { color: var(--text); }
+
+    .hero-btns {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 4rem;
+    }
+
+    .btn-primary {
+      background: var(--red);
+      color: #fff;
+      border: none;
+      padding: 0.85rem 2rem;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: all 0.15s;
+      box-shadow: 0 4px 20px #ff222233;
+    }
+
+    .btn-primary:hover {
+      background: var(--red-dim);
+      box-shadow: 0 4px 30px #ff222255;
+      transform: translateY(-1px);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 0.85rem 2rem;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost:hover { color: var(--text); border-color: #444; }
+
+    /* fake terminal in hero */
+    .hero-terminal {
+      background: #0d0d0d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      width: min(580px, 95vw);
+      overflow: hidden;
+      box-shadow: 0 20px 60px #00000088, 0 0 0 1px #ffffff05;
+      text-align: left;
+    }
+
+    .term-bar {
+      background: #1a1a1a;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .term-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .term-body {
+      padding: 1.2rem 1.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.9;
+      color: #666;
+    }
+
+    .term-body .cmd { color: #888; }
+    .term-body .del { color: var(--red); }
+    .term-body .ok { color: #44ff88; }
+    .term-body .path { color: #4488ff; }
+    .term-cursor {
+      display: inline-block;
+      width: 8px; height: 14px;
+      background: #888;
+      vertical-align: middle;
+      animation: blink 1s step-end infinite;
+    }
+
+    /* ── LOGOS ── */
+    .logo-bar {
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .logo-bar-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+    }
+
+    .logo-scroll {
+      display: flex;
+      gap: 3rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      color: #333;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+    }
+
+    .logo-scroll span { text-decoration: line-through; }
+
+    /* ── BEFORE/AFTER SLIDER ── */
+    .slider-section {
+      padding: 6rem 1.5rem;
+      text-align: center;
+    }
+
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    h2 {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 3rem;
+    }
+
+    .slider-wrap {
+      position: relative;
+      width: min(720px, 95vw);
+      height: 400px;
+      margin: 0 auto;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      cursor: col-resize;
+      user-select: none;
+      box-shadow: 0 20px 60px #00000066;
+    }
+
+    /* AFTER (void) — full width background */
+    .slider-after {
+      position: absolute;
+      inset: 0;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .void-text {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.8rem;
+      color: #1a1a1a;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    /* BEFORE — clipped by slider position */
+    .slider-before {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      width: 50%; /* controlled by JS */
+      border-right: 2px solid var(--red);
+    }
+
+    .slider-before-inner {
+      position: absolute;
+      inset: 0;
+      width: min(720px, 95vw); /* match parent */
+      /* GameMaker-style game scene */
+      background: #1a1a2e;
+    }
+
+    /* Fake game scene */
+    .game-scene {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    /* sky gradient */
+    .game-sky {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #0d1b4b 0%, #1a2f6b 40%, #2d4a8a 60%, #4a6fa5 80%);
+    }
+
+    /* pixel clouds */
+    .cloud {
+      position: absolute;
+      background: #7ba3d4;
+    }
+
+    /* ground platform */
+    .ground {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 60px;
+      background: repeating-linear-gradient(
+        90deg,
+        #5c4a1e 0px, #5c4a1e 16px,
+        #6b5522 16px, #6b5522 32px
+      );
+      border-top: 4px solid #8a6c2a;
+    }
+
+    .ground-grass {
+      position: absolute;
+      top: -8px; left: 0; right: 0;
+      height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        #3a8c2a 0px, #3a8c2a 16px,
+        #4aaa33 16px, #4aaa33 32px
+      );
+    }
+
+    /* platforms */
+    .platform {
+      position: absolute;
+      background: #5c4a1e;
+      border-top: 4px solid #8a6c2a;
+    }
+
+    .platform::before {
+      content: '';
+      position: absolute;
+      top: -4px; left: 0; right: 0;
+      height: 4px;
+      background: #3a8c2a;
+    }
+
+    /* coins */
+    .coin {
+      position: absolute;
+      width: 12px; height: 12px;
+      background: #ffd700;
+      border-radius: 50%;
+      border: 2px solid #b8860b;
+    }
+
+    /* player sprite (pixel person) */
+    .player {
+      position: absolute;
+      bottom: 64px;
+      left: 60px;
+      width: 24px;
+      height: 36px;
+    }
+
+    .player-head {
+      width: 20px; height: 16px;
+      background: #ffcc88;
+      margin: 0 auto 1px;
+      position: relative;
+    }
+
+    .player-head::before { /* eyes */
+      content: '';
+      position: absolute;
+      top: 5px; left: 3px;
+      width: 5px; height: 4px;
+      background: #222;
+      box-shadow: 9px 0 0 #222;
+    }
+
+    .player-body {
+      width: 24px; height: 14px;
+      background: #cc2222;
+      margin: 0 auto;
+    }
+
+    .player-legs {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .player-leg {
+      width: 8px; height: 8px;
+      background: #4444aa;
+    }
+
+    /* enemy (simple slime) */
+    .enemy {
+      position: absolute;
+      bottom: 64px;
+      right: 100px;
+    }
+
+    .enemy-body {
+      width: 28px; height: 20px;
+      background: #88cc33;
+      border-radius: 50% 50% 40% 40%;
+      position: relative;
+      border: 2px solid #557722;
+    }
+
+    .enemy-body::before {
+      content: '';
+      position: absolute;
+      top: 5px; left: 4px;
+      width: 5px; height: 5px;
+      background: #222;
+      border-radius: 50%;
+      box-shadow: 11px 0 0 #222;
+    }
+
+    .enemy-feet {
+      display: flex;
+      justify-content: space-evenly;
+    }
+
+    .enemy-foot {
+      width: 8px; height: 5px;
+      background: #557722;
+      border-radius: 0 0 4px 4px;
+    }
+
+    /* HUD */
+    .game-hud {
+      position: absolute;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-family: 'Space Mono', monospace;
+      font-size: 10px;
+      color: #fff;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000;
+      font-weight: 700;
+    }
+
+    /* slider handle */
+    .slider-handle {
+      position: absolute;
+      top: 0; bottom: 0;
+      left: 50%;
+      width: 40px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .slider-handle-btn {
+      width: 40px; height: 40px;
+      background: var(--red);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px #ff222266;
+      font-size: 0.9rem;
+    }
+
+    /* labels */
+    .slider-label {
+      position: absolute;
+      bottom: 12px;
+      padding: 0.3rem 0.7rem;
+      background: #000000aa;
+      border-radius: 4px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .label-before { left: 12px; color: #88aaff; }
+    .label-after { right: 12px; color: #ff6666; }
+
+    /* ── FEATURES ── */
+    .features-section {
+      padding: 6rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .feature-card:hover {
+      border-color: #ff222233;
+      transform: translateY(-3px);
+    }
+
+    /* FAKE SCREENSHOT */
+    .screenshot {
+      height: 200px;
+      background: #0d0d0d;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Screenshot 1: Progress bar deletion */
+    .ss-delete {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      padding: 1.5rem;
+      font-family: 'Space Mono', monospace;
+    }
+
+    .ss-delete .file-list {
+      width: 100%;
+      font-size: 0.68rem;
+      color: #444;
+    }
+
+    .ss-delete .file-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.15rem 0;
+      border-bottom: 1px solid #1a1a1a;
+    }
+
+    .ss-delete .file-row.deleting { color: var(--red); }
+    .ss-delete .file-row.done { color: #2a2a2a; text-decoration: line-through; }
+
+    .progress-bar-wrap {
+      width: 100%;
+      background: #1a1a1a;
+      border-radius: 2px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--red);
+      width: 73%;
+      box-shadow: 0 0 8px var(--red);
+      animation: progress 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes progress {
+      from { width: 40%; }
+      to { width: 95%; }
+    }
+
+    .progress-label {
+      font-size: 0.65rem;
+      color: var(--red);
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    /* Screenshot 2: Registry */
+    .ss-registry {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      padding: 1rem;
+      overflow: hidden;
+      color: #333;
+    }
+
+    .ss-registry .reg-row {
+      padding: 0.18rem 0.5rem;
+      border-radius: 2px;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .ss-registry .reg-row.sel {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .reg-key { color: #5588ff; }
+    .reg-val { color: #55aaff; }
+    .reg-data { color: #888; }
+
+    /* Screenshot 3: Dream log */
+    .ss-dreams {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1.2rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+    }
+
+    .dream-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.4rem 0.6rem;
+      background: #111;
+      border-radius: 4px;
+      color: #444;
+    }
+
+    .dream-row.purged {
+      color: #2a2a2a;
+      text-decoration: line-through;
+    }
+
+    .dream-icon { font-size: 0.9rem; }
+
+    .dream-count {
+      margin-top: auto;
+      text-align: center;
+      font-size: 1.4rem;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      color: #1a1a1a;
+    }
+
+    /* Screenshot 4: Asset cremation */
+    .ss-assets {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+      padding: 1.2rem;
+      align-content: start;
+    }
+
+    .asset-sprite {
+      height: 26px;
+      border-radius: 3px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .asset-sprite.burned {
+      background: #111;
+      border: 1px solid #1a1a1a;
+    }
+
+    .asset-sprite.burning::after {
+      content: '🔥';
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      animation: flicker 0.3s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker { from{opacity:0.7} to{opacity:1} }
+
+    /* Screenshot 5: Social purge */
+    .ss-social {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding: 1rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      color: #333;
+    }
+
+    .social-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 0.6rem;
+      background: #111;
+      border-radius: 4px;
+    }
+
+    .social-platform { color: #666; }
+    .social-count { color: var(--red); font-size: 0.6rem; }
+    .social-done { color: #2a2a2a; text-decoration: line-through; }
+
+    /* Screenshot 6: Certificate */
+    .ss-cert {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      font-family: 'Space Mono', monospace;
+      text-align: center;
+    }
+
+    .cert-border {
+      border: 2px solid #222;
+      border-radius: 6px;
+      padding: 1rem 1.5rem;
+      position: relative;
+    }
+
+    .cert-border::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border: 1px solid #1a1a1a;
+      border-radius: 4px;
+    }
+
+    .cert-title {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      color: var(--red);
+      margin-bottom: 0.3rem;
+    }
+
+    .cert-name {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 0.2rem;
+    }
+
+    .cert-sub {
+      font-size: 0.5rem;
+      color: #333;
+      letter-spacing: 0.1em;
+    }
+
+    .cert-seal {
+      font-size: 1.4rem;
+      margin-top: 0.5rem;
+      filter: grayscale(1) brightness(0.3);
+    }
+
+    .feature-body {
+      padding: 1.5rem;
+    }
+
+    .feature-tag {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.62rem;
+      letter-spacing: 0.15em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.4rem;
+    }
+
+    .feature-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      letter-spacing: -0.02em;
+    }
+
+    .feature-desc {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* ── STATS ── */
+    .stats-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 4rem 1.5rem;
+    }
+
+    .stats-grid {
+      max-width: 900px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 2rem;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 700;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: -0.03em;
+      color: var(--red);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-section {
+      padding: 6rem 1.5rem;
+      max-width: 1000px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-top: 3rem;
+      text-align: left;
+    }
+
+    .testimonial {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+    }
+
+    .test-stars { color: var(--red); font-size: 0.75rem; margin-bottom: 0.75rem; letter-spacing: 0.1em; }
+    .test-text {
+      font-size: 0.88rem;
+      color: #bbb;
+      line-height: 1.7;
+      margin-bottom: 1rem;
+      font-style: italic;
+    }
+
+    .test-author {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .test-author strong { color: var(--text); display: block; }
+
+    /* ── PRICING ── */
+    .pricing-section {
+      padding: 6rem 1.5rem;
+      text-align: center;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 860px;
+      margin: 3rem auto 0;
+    }
+
+    .plan {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2rem 1.5rem;
+      position: relative;
+    }
+
+    .plan.featured {
+      border-color: var(--red);
+      box-shadow: 0 0 40px #ff222215;
+    }
+
+    .plan-featured-badge {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--red);
+      color: #fff;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.6rem;
+      padding: 0.25rem 0.8rem;
+      border-radius: 99px;
+      letter-spacing: 0.1em;
+      white-space: nowrap;
+    }
+
+    .plan-name {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+
+    .plan-price {
+      font-size: 2.5rem;
+      font-weight: 700;
+      letter-spacing: -0.05em;
+      margin-bottom: 0.25rem;
+    }
+
+    .plan-price sup { font-size: 1rem; font-weight: 400; }
+    .plan-price sub { font-size: 0.8rem; font-weight: 400; color: var(--muted); }
+
+    .plan-tagline {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-features {
+      list-style: none;
+      text-align: left;
+      margin-bottom: 1.5rem;
+    }
+
+    .plan-features li {
+      font-size: 0.82rem;
+      padding: 0.35rem 0;
+      color: #bbb;
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .plan-features li::before { content: '–'; color: var(--muted); }
+    .plan-features li.yes::before { content: '✓'; color: var(--red); }
+
+    .plan-btn {
+      display: block;
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .plan-btn:hover { color: var(--text); border-color: #444; }
+
+    .plan-btn.primary {
+      background: var(--red);
+      border-color: var(--red);
+      color: #fff;
+    }
+
+    .plan-btn.primary:hover { background: var(--red-dim); }
+
+    /* ── CTA ── */
+    .cta-section {
+      padding: 6rem 1.5rem;
+      text-align: center;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, #ff222208 0%, transparent 70%);
+    }
+
+    .cta-section h2 {
+      font-size: clamp(2rem, 6vw, 4rem);
+      margin-bottom: 1rem;
+    }
+
+    .cta-section p {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 0.95rem;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+    }
+
+    footer span { color: #333; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--text); }
+
+    /* ── UTILS ── */
+    .text-center { text-align: center; }
+    .red { color: var(--red); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-logo">Game<span>Deleter</span></div>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+    </ul>
+    <button class="nav-cta" onclick="alert('Deleting your games... please wait.')">Delete Now →</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="pixel-debris" id="debris"></div>
+
+    <div class="badge">
+      <div class="badge-dot"></div>
+      Now deleting 1,284 games
+    </div>
+
+    <h1>
+      Un<span class="strike">make</span><br>
+      Your Game.
+    </h1>
+
+    <p class="hero-sub">
+      GameMaker lets you build games.<br>
+      <strong>GameDeleter gets rid of them.</strong><br>
+      Finally.
+    </p>
+
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="alert('Your game has been scheduled for deletion. We\'re sorry for your loss. Actually, we\'re not.')">Delete My Game →</button>
+      <button class="btn-ghost">Watch Demo</button>
+    </div>
+
+    <div class="hero-terminal">
+      <div class="term-bar">
+        <div class="term-dot" style="background:#ff5f56"></div>
+        <div class="term-dot" style="background:#ffbd2e"></div>
+        <div class="term-dot" style="background:#27c93f"></div>
+      </div>
+      <div class="term-body">
+        <div class="cmd">$ gamedeleter --target "./My Epic Platformer 2/"</div>
+        <div class="del">⣿ Scanning 4,203 files...</div>
+        <div class="del">⣿ Purging sprites... <span class="ok">done</span></div>
+        <div class="del">⣿ Shredding game logic... <span class="ok">done</span></div>
+        <div class="del">⣿ Erasing all 6 years of progress... <span class="ok">done</span></div>
+        <div class="del">⣿ Scrubbing from git history... <span class="ok">done</span></div>
+        <div class="del">⣿ Notifying your followers... <span class="ok">cancelled (mercy)</span></div>
+        <div class="ok">✓ "My Epic Platformer 2" has been unmade. It never happened.</div>
+        <div class="cmd">$ <span class="term-cursor"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGO BAR -->
+  <div class="logo-bar">
+    <div class="logo-bar-label">Games successfully deleted from these engines</div>
+    <div class="logo-scroll">
+      <span>GameMaker</span>
+      <span>Unity</span>
+      <span>Unreal Engine</span>
+      <span>Godot</span>
+      <span>RPG Maker</span>
+      <span>GDevelop</span>
+      <span>Construct</span>
+      <span>Twine</span>
+    </div>
+  </div>
+
+  <!-- BEFORE / AFTER SLIDER -->
+  <section class="slider-section" id="demo">
+    <div class="section-label">Before & After</div>
+    <h2>See the difference.</h2>
+    <p class="section-sub">Drag the handle. Witness the relief.</p>
+
+    <div class="slider-wrap" id="slider">
+
+      <!-- AFTER: void -->
+      <div class="slider-after">
+        <div class="void-text">NOTHING</div>
+      </div>
+
+      <!-- BEFORE: game scene (clipped) -->
+      <div class="slider-before" id="sliderBefore">
+        <div class="slider-before-inner">
+          <div class="game-scene">
+            <div class="game-sky"></div>
+
+            <!-- clouds -->
+            <div class="cloud" style="top:40px;left:30px;width:60px;height:16px;border-radius:8px;opacity:0.5"></div>
+            <div class="cloud" style="top:35px;left:55px;width:40px;height:24px;border-radius:12px;opacity:0.5"></div>
+            <div class="cloud" style="top:70px;left:180px;width:80px;height:16px;border-radius:8px;opacity:0.4"></div>
+            <div class="cloud" style="top:65px;left:200px;width:50px;height:22px;border-radius:11px;opacity:0.4"></div>
+            <div class="cloud" style="top:50px;left:420px;width:70px;height:18px;border-radius:9px;opacity:0.5"></div>
+            <div class="cloud" style="top:45px;left:445px;width:45px;height:26px;border-radius:13px;opacity:0.5"></div>
+            <div class="cloud" style="top:80px;left:580px;width:65px;height:14px;border-radius:7px;opacity:0.35"></div>
+
+            <!-- platforms -->
+            <div class="platform" style="bottom:100px;left:140px;width:96px;height:16px"></div>
+            <div class="platform" style="bottom:160px;left:290px;width:80px;height:16px"></div>
+            <div class="platform" style="bottom:130px;left:470px;width:112px;height:16px"></div>
+            <div class="platform" style="bottom:200px;left:600px;width:80px;height:16px"></div>
+
+            <!-- coins -->
+            <div class="coin" style="bottom:120px;left:172px"></div>
+            <div class="coin" style="bottom:120px;left:192px"></div>
+            <div class="coin" style="bottom:120px;left:212px"></div>
+            <div class="coin" style="bottom:180px;left:316px"></div>
+            <div class="coin" style="bottom:180px;left:336px"></div>
+            <div class="coin" style="bottom:150px;left:502px"></div>
+            <div class="coin" style="bottom:150px;left:522px"></div>
+            <div class="coin" style="bottom:150px;left:542px"></div>
+
+            <!-- player -->
+            <div class="player">
+              <div class="player-head"></div>
+              <div class="player-body"></div>
+              <div class="player-legs">
+                <div class="player-leg"></div>
+                <div class="player-leg"></div>
+              </div>
+            </div>
+
+            <!-- enemy -->
+            <div class="enemy">
+              <div class="enemy-body"></div>
+              <div class="enemy-feet">
+                <div class="enemy-foot"></div>
+                <div class="enemy-foot"></div>
+              </div>
+            </div>
+
+            <!-- ground -->
+            <div class="ground">
+              <div class="ground-grass"></div>
+            </div>
+
+            <!-- HUD -->
+            <div class="game-hud">
+              <span>SCORE: 000840</span>
+              <span>LIVES: ♥ ♥ ♥</span>
+              <span>COINS: 12</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Handle -->
+      <div class="slider-handle" id="sliderHandle">
+        <div class="slider-handle-btn">↔</div>
+      </div>
+
+      <div class="slider-label label-before">Your Game</div>
+      <div class="slider-label label-after">Your Game (Deleted)</div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features-section" id="features">
+    <div class="text-center">
+      <div class="section-label">Features</div>
+      <h2>Everything you need<br>to unmake everything.</h2>
+    </div>
+
+    <div class="features-grid">
+
+      <!-- Feature 1: Instant Deletion -->
+      <div class="feature-card">
+        <div class="screenshot ss-delete">
+          <div class="file-list">
+            <div class="file-row done"><span>/sprites/player_run.png</span><span>deleted</span></div>
+            <div class="file-row done"><span>/rooms/level_01.yy</span><span>deleted</span></div>
+            <div class="file-row done"><span>/scripts/GameController.gml</span><span>deleted</span></div>
+            <div class="file-row deleting"><span>/sounds/theme_song.ogg</span><span>deleting...</span></div>
+            <div class="file-row"><span>/objects/Player.yy</span><span style="color:#333">queued</span></div>
+            <div class="file-row"><span>/shaders/cool_effect.fsh</span><span style="color:#333">queued</span></div>
+          </div>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar"></div>
+          </div>
+          <div class="progress-label">
+            <span>DELETING...</span>
+            <span id="prog-pct">73%</span>
+          </div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Core Feature</div>
+          <div class="feature-title">Instant One-Click Deletion</div>
+          <div class="feature-desc">Every file, folder, and cached build artefact. Gone in seconds. We don't ask if you're sure. You're sure.</div>
+        </div>
+      </div>
+
+      <!-- Feature 2: Registry Purge -->
+      <div class="feature-card">
+        <div class="screenshot ss-registry">
+          <div class="reg-row"><span class="reg-key">HKCU\Software\YoYo Games</span></div>
+          <div class="reg-row" style="padding-left:1.5rem"><span class="reg-key">GameMaker Studio 2</span></div>
+          <div class="reg-row sel" style="padding-left:2.5rem"><span>RecentProjects</span> <span>→</span> <span style="text-decoration:line-through">My Epic Platformer 2</span></div>
+          <div class="reg-row" style="padding-left:2.5rem;color:#2a2a2a;text-decoration:line-through"><span>LastOpenedProject</span></div>
+          <div class="reg-row" style="padding-left:2.5rem;color:#2a2a2a;text-decoration:line-through"><span>AutoSavePath</span></div>
+          <div class="reg-row" style="margin-top:0.5rem;color:#333">STATUS: Purging 14 registry keys...</div>
+          <div class="reg-row" style="color:#1a1a1a">Your game never lived here.</div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Deep Clean</div>
+          <div class="feature-title">Registry Obliteration</div>
+          <div class="feature-desc">Scrubs Windows Registry, macOS plists, and Linux dotfiles. GameMaker won't even remember it existed.</div>
+        </div>
+      </div>
+
+      <!-- Feature 3: Dream Scrubber -->
+      <div class="feature-card">
+        <div class="screenshot ss-dreams">
+          <div class="dream-row purged"><span class="dream-icon">💭</span><span>dream where level design was finally good</span></div>
+          <div class="dream-row purged"><span class="dream-icon">💭</span><span>nightmare about shipping bug</span></div>
+          <div class="dream-row purged"><span class="dream-icon">💭</span><span>dream: game went viral on TikTok</span></div>
+          <div class="dream-row purged"><span class="dream-icon">💭</span><span>vague memory of enjoyment</span></div>
+          <div class="dream-row" style="color:#ff4444"><span class="dream-icon">💭</span><span>deleting... "my game was good, actually"</span></div>
+          <div class="dream-count">0 dreams remaining</div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Premium</div>
+          <div class="feature-title">Dream Scrubber™</div>
+          <div class="feature-desc">Uses experimental neurological suggestion technology. Removes the memory of ever having made your game. May cause mild existential clarity.</div>
+        </div>
+      </div>
+
+      <!-- Feature 4: Asset Cremation -->
+      <div class="feature-card">
+        <div class="screenshot ss-assets">
+          <!-- Row of sprites being burned -->
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burning" style="background:#1a0800"></div>
+          <div class="asset-sprite" style="background:#3a8c2a;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#cc2222;border-radius:3px"></div>
+
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burning" style="background:#1a0800"></div>
+          <div class="asset-sprite" style="background:#ffcc88;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#4444aa;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#ffd700;border-radius:3px;border:1px solid #b8860b"></div>
+
+          <div class="asset-sprite burned"></div>
+          <div class="asset-sprite burning" style="background:#1a0800"></div>
+          <div class="asset-sprite" style="background:#88cc33;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#7ba3d4;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#5c4a1e;border-radius:3px"></div>
+          <div class="asset-sprite" style="background:#557722;border-radius:3px"></div>
+
+          <div style="grid-column:1/-1;font-family:'Space Mono',monospace;font-size:0.62rem;color:#333;padding-top:0.5rem">
+            18 sprites remaining · ETA: 4 seconds
+          </div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Irreversible</div>
+          <div class="feature-title">Asset Cremation</div>
+          <div class="feature-desc">Every sprite, sound, and shader is incinerated sequentially. We do it slowly so you can watch. It's therapeutic.</div>
+        </div>
+      </div>
+
+      <!-- Feature 5: Social Purge -->
+      <div class="feature-card">
+        <div class="screenshot ss-social">
+          <div class="social-row">
+            <span class="social-platform">Twitter / X</span>
+            <span class="social-count">47 posts deleted ✓</span>
+          </div>
+          <div class="social-row">
+            <span class="social-platform social-done">Reddit r/gamedev</span>
+            <span class="social-count">12 threads — gone ✓</span>
+          </div>
+          <div class="social-row">
+            <span class="social-platform social-done">itch.io page</span>
+            <span class="social-count">deleted ✓ (3 wishlists notified)</span>
+          </div>
+          <div class="social-row">
+            <span class="social-platform" style="color:var(--red)">Discord announcements</span>
+            <span class="social-count" style="color:#555">deleting...</span>
+          </div>
+          <div class="social-row">
+            <span class="social-platform" style="color:#333">Mum's Facebook comment</span>
+            <span class="social-count" style="color:#222">pending</span>
+          </div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Reputation Management</div>
+          <div class="feature-title">The Social Purge</div>
+          <div class="feature-desc">Deletes every post, thread, and announcement. Except your mum's comment. We're not monsters.</div>
+        </div>
+      </div>
+
+      <!-- Feature 6: Certificate -->
+      <div class="feature-card">
+        <div class="screenshot ss-cert">
+          <div class="cert-border">
+            <div class="cert-title">CERTIFICATE OF DELETION</div>
+            <div class="cert-name">"My Epic Platformer 2"</div>
+            <div class="cert-sub">HAS BEEN SUCCESSFULLY UNMADE</div>
+            <div class="cert-sub" style="margin-top:0.3rem;color:#222">APRIL 8, 2026 · ID: GD-00019284</div>
+            <div class="cert-seal">🔥</div>
+          </div>
+        </div>
+        <div class="feature-body">
+          <div class="feature-tag">Closure</div>
+          <div class="feature-title">Official Deletion Certificate</div>
+          <div class="feature-desc">A legally meaningless but emotionally significant certificate confirming your game is gone. Print it. Frame it. Move on.</div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-section">
+    <div class="stats-grid">
+      <div>
+        <div class="stat-num">284k</div>
+        <div class="stat-label">Games deleted this year</div>
+      </div>
+      <div>
+        <div class="stat-num">4.2M</div>
+        <div class="stat-label">Hours of dev time reclaimed</div>
+      </div>
+      <div>
+        <div class="stat-num">99.7%</div>
+        <div class="stat-label">Users felt immediate relief</div>
+      </div>
+      <div>
+        <div class="stat-num">0</div>
+        <div class="stat-label">Games restored (none asked)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TESTIMONIALS -->
+  <section class="testimonials-section" id="testimonials">
+    <div class="section-label">Testimonials</div>
+    <h2>Real people.<br>Deleted games.</h2>
+
+    <div class="testimonials-grid">
+      <div class="testimonial">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">"I spent 4 years on that platformer. GameDeleter removed it in 11 seconds. I've never slept better."</p>
+        <div class="test-author">
+          <strong>Marcus T.</strong>
+          Former indie dev, now a rested human being
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="test-stars">★★★★★</div>
+        <p class="test-text">"The Dream Scrubber is unreal. I genuinely cannot remember what my game was about. 10/10."</p>
+        <div class="test-author">
+          <strong>Priya N.</strong>
+          No longer a game developer
+        </div>
+      </div>
+      <div class="testimonial">
+        <div class="test-stars">★★★★☆</div>
+        <p class="test-text">"Would give 5 stars but they couldn't delete my mum's Facebook comment. She is proud. It haunts me."</p>
+        <div class="test-author">
+          <strong>James R.</strong>
+          Ex-gamedev, full-time son
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section class="pricing-section" id="pricing">
+    <div class="section-label">Pricing</div>
+    <h2>One game or all of them.</h2>
+    <p class="section-sub">You've spent enough money on game dev assets. This one's worth it.</p>
+
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-name">One & Done</div>
+        <div class="plan-price"><sup>$</sup>9<sub>/game</sub></div>
+        <div class="plan-tagline">For the one that haunts you</div>
+        <ul class="plan-features">
+          <li class="yes">Single game deletion</li>
+          <li class="yes">File & registry purge</li>
+          <li class="yes">Deletion certificate</li>
+          <li>Dream Scrubber</li>
+          <li>Social Purge</li>
+          <li>Mum's Comment Removal</li>
+        </ul>
+        <button class="plan-btn">Choose Plan</button>
+      </div>
+
+      <div class="plan featured">
+        <div class="plan-featured-badge">MOST POPULAR</div>
+        <div class="plan-name">The Full Purge</div>
+        <div class="plan-price"><sup>$</sup>29<sub>/year</sub></div>
+        <div class="plan-tagline">Unlimited deletions, unlimited peace</div>
+        <ul class="plan-features">
+          <li class="yes">Unlimited game deletions</li>
+          <li class="yes">File, registry & cloud purge</li>
+          <li class="yes">Deletion certificate (embossed)</li>
+          <li class="yes">Dream Scrubber™</li>
+          <li class="yes">Social Purge (all platforms)</li>
+          <li>Mum's Comment Removal</li>
+        </ul>
+        <button class="plan-btn primary">Choose Plan</button>
+      </div>
+
+      <div class="plan">
+        <div class="plan-name">Total Erasure</div>
+        <div class="plan-price"><sup>$</sup>99<sub>/year</sub></div>
+        <div class="plan-tagline">You were never a game developer</div>
+        <ul class="plan-features">
+          <li class="yes">Everything in Full Purge</li>
+          <li class="yes">Mum's Comment Removal</li>
+          <li class="yes">LinkedIn "Skills" cleanup</li>
+          <li class="yes">Steam wishlist purge</li>
+          <li class="yes">Dedicated deletion concierge</li>
+          <li class="yes">Commemorative hoodie: "I quit"</li>
+        </ul>
+        <button class="plan-btn">Choose Plan</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Your game deserves<br>to be <span class="red">deleted.</span></h2>
+    <p>And so does the next one. We'll be here.</p>
+    <button class="btn-primary" style="font-size:1rem;padding:1rem 2.5rem;" onclick="alert('Deleting everything. See you on the other side.')">
+      Delete Everything →
+    </button>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div>
+      <strong style="color:#333">Game</strong><strong style="color:var(--red)">Deleter</strong>
+      <span style="margin-left:1rem">© 2026</span>
+    </div>
+    <div style="display:flex;gap:2rem">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Refunds <span style="font-size:0.6rem">(lol)</span></a>
+    </div>
+    <div><span>Not affiliated with YoYo Games. They make games. We unmake them.</span></div>
+  </footer>
+
+  <script>
+    /* ── PIXEL DEBRIS ── */
+    const debris = document.getElementById('debris');
+    const colors = ['#ff2222','#cc1111','#880000','#ff4444','#aa0000'];
+    for (let i = 0; i < 25; i++) {
+      const p = document.createElement('div');
+      p.className = 'pixel';
+      const size = Math.random() * 6 + 2;
+      p.style.cssText = `
+        width:${size}px; height:${size}px;
+        background:${colors[Math.floor(Math.random()*colors.length)]};
+        left:${Math.random()*100}%;
+        top:${Math.random()*30}%;
+        animation-duration:${Math.random()*8+4}s;
+        animation-delay:${Math.random()*6}s;
+        border-radius:${Math.random()>0.5?'0':'1px'};
+      `;
+      debris.appendChild(p);
+    }
+
+    /* ── BEFORE/AFTER SLIDER ── */
+    const sliderWrap = document.getElementById('slider');
+    const sliderBefore = document.getElementById('sliderBefore');
+    const sliderHandle = document.getElementById('sliderHandle');
+    let dragging = false;
+
+    function setSlider(x) {
+      const rect = sliderWrap.getBoundingClientRect();
+      let pct = (x - rect.left) / rect.width;
+      pct = Math.max(0.03, Math.min(0.97, pct));
+      const pctPx = pct * 100;
+      sliderBefore.style.width = pctPx + '%';
+      sliderHandle.style.left = pctPx + '%';
+    }
+
+    sliderWrap.addEventListener('mousedown', e => { dragging = true; setSlider(e.clientX); });
+    window.addEventListener('mousemove', e => { if (dragging) setSlider(e.clientX); });
+    window.addEventListener('mouseup', () => dragging = false);
+
+    sliderWrap.addEventListener('touchstart', e => { dragging = true; setSlider(e.touches[0].clientX); }, {passive:true});
+    window.addEventListener('touchmove', e => { if (dragging) setSlider(e.touches[0].clientX); }, {passive:true});
+    window.addEventListener('touchend', () => dragging = false);
+
+    /* ── PROGRESS COUNTER ── */
+    const progEl = document.getElementById('prog-pct');
+    let progVal = 73;
+    setInterval(() => {
+      progVal = (progVal + Math.random() * 2 - 0.5);
+      if (progVal > 97) progVal = 40;
+      progEl.textContent = Math.round(progVal) + '%';
+    }, 800);
+  </script>
+
+</body>
+</html>
